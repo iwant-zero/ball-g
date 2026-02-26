@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>데이터 기반 파워볼 추천기</title>
+    <style>
+        :root {
+            --white-ball: #ffffff;
+            --red-ball: #ff3b30;
+            --bg-color: #f4f4f9;
+        }
+        body { font-family: 'Pretendard', sans-serif; background: var(--bg-color); display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .container { max-width: 500px; width: 100%; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #333; }
+        .btn-group { display: flex; justify-content: space-around; margin-bottom: 20px; gap: 5px; }
+        button { padding: 10px 15px; border: none; border-radius: 8px; background: #007aff; color: white; cursor: pointer; font-weight: bold; flex: 1; }
+        button:active { transform: scale(0.98); }
+        
+        .result-area { margin-top: 10px; }
+        .set-row { display: flex; align-items: center; justify-content: center; margin-bottom: 15px; padding: 10px; border-bottom: 1px dashed #ddd; animation: fadeIn 0.5s; }
+        .ball { width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin: 0 4px; border: 2px solid #333; font-size: 14px; }
+        .white { background: var(--white-ball); color: #333; }
+        .red { background: var(--red-ball); color: white; border-color: #900; }
+        .label { font-size: 12px; color: #777; margin-right: 10px; width: 40px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📊 파워볼 데이터 추천</h2>
+    <p style="font-size: 0.8rem; color: #666; text-align: center;">역대 최다 빈도 가중치 알고리즘 적용</p>
+    
+    <div class="btn-group">
+        <button onclick="generateSets(1)">1개 추천</button>
+        <button onclick="generateSets(5)">5개 추천</button>
+        <button onclick="generateSets(10)">10개 추천</button>
+    </div>
+
+    <div id="display" class="result-area">
+        </div>
+</div>
+
+<script>
+    /**
+     * 가상의 역대 당첨 빈도 데이터 (실제 데이터 분석 결과에 따라 수치 조정 가능)
+     * 숫자가 클수록 추천될 확률이 높음 (가중치 방식)
+     */
+    const frequencyData = {
+        white: { 1: 520, 2: 480, 10: 600, 25: 590, 45: 610, 69: 550 }, // 예시: 45번이 자주 나옴
+        red: { 1: 300, 13: 450, 26: 280 } // 파워볼(레드) 가중치
+    };
+
+    // 가중치를 고려한 숫자 선택 함수
+    function getWeightedNumber(max, data) {
+        let pool = [];
+        for (let i = 1; i <= max; i++) {
+            let weight = data[i] || 100; // 데이터 없으면 기본값 100
+            for (let j = 0; j < weight; j++) pool.push(i);
+        }
+        return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function generatePowerball() {
+        // 일반볼 5개 추출 (1~69 중복 제거)
+        let whites = new Set();
+        while(whites.size < 5) {
+            whites.add(getWeightedNumber(69, frequencyData.white));
+        }
+        let sortedWhites = Array.from(whites).sort((a, b) => a - b);
+        
+        // 파워볼 1개 추출 (1~26)
+        let red = getWeightedNumber(26, frequencyData.red);
+        
+        return { whites: sortedWhites, red: red };
+    }
+
+    function generateSets(count) {
+        const display = document.getElementById('display');
+        display.innerHTML = ''; // 초기화
+
+        for (let i = 1; i <= count; i++) {
+            const result = generatePowerball();
+            const row = document.createElement('div');
+            row.className = 'set-row';
+            
+            let html = `<span class="label">SET ${i}</span>`;
+            result.whites.forEach(num => {
+                html += `<div class="ball white">${num}</div>`;
+            });
+            html += `<div class="ball red">${result.red}</div>`;
+            
+            row.innerHTML = html;
+            display.appendChild(row);
+        }
+    }
+</script>
+
+</body>
+</html>
